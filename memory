@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -eu
+root=$(cd "$(dirname "$0")" && pwd -P)
+umask 077
+export MEMORY_HOME="${MEMORY_HOME:-$HOME/.local/share/memory-connector}"
+py="$root/.venv/bin/python"
+if [ ! -x "$py" ]; then echo 'Run bash install.sh first' >&2; exit 1; fi
+if [[ ${1:-} == hooks || ${1:-} == capture ]]; then
+  exec "$py" -EBs "$root/capture.py" "$@"
+fi
+if [ "${1:-}" = mcp ]; then
+  space=default
+  if (( $# != 1 )); then
+    if [[ $# != 3 || $2 != --space || ! $3 =~ ^[a-z0-9][a-z0-9_-]{0,47}$ ]]; then
+      echo 'Usage: memory mcp [--space name]' >&2
+      exit 2
+    fi
+    space=$3
+  fi
+  mkdir -p "$MEMORY_HOME/$space"
+  runtime=$(dirname "$(sed -n 's/^home = //p' "$root/.venv/pyvenv.cfg")")
+  exec bwrap --die-with-parent --unshare-all --new-session --clearenv --tmpfs /tmp \
+    --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind-try /lib64 /lib64 \
+    --ro-bind "$runtime" "$runtime" --ro-bind "$root" "$root" \
+    --bind "$MEMORY_HOME/$space" "/store/$space" --setenv MEMORY_HOME /store --setenv HOME /tmp \
+    --setenv PATH /usr/bin:/bin --proc /proc --dev /dev --chdir /tmp \
+    "$py" -EBs "$root/client.py" "$@"
+fi
+exec "$py" -EBs "$root/client.py" "$@"

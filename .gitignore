@@ -1,0 +1,39 @@
+# Local runtime, compiled search index and downloaded models
+.venv/
+venv/
+data/
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.part
+.pytest_cache/
+.cache/
+build/
+dist/
+
+# Personal memory stores, logs and exports
+.local/
+memory-connector/
+*.db*
+*.sqlite*
+*.jsonl
+*.log
+*.csv
+*.zip
+*.tar*
+*.bak
+
+# Local authorizations, credentials and machine-specific settings
+.env*
+*.pem
+*.key
+*.p12
+.netrc
+.codex/
+.claude/
+.cursor/
+.mcp.json
+.vscode/
+.idea/
+.DS_Store
