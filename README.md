@@ -6,9 +6,13 @@ Inherit is a **Linux preview** for one person. Search works offline after setup 
 
 ## Install
 
+### 1. Install prerequisites
+
 You need Git, Bash, [uv](https://docs.astral.sh/uv/getting-started/installation/), a C++17 compiler, curl, coreutils and bubblewrap. On Debian or Ubuntu, install uv separately and run `sudo apt install git g++ curl coreutils bubblewrap`. On Arch Linux, run `sudo pacman -S --needed git uv gcc curl coreutils bubblewrap`.
 
-This preview is private. Sign in to GitHub with an account that has repository access, then run these commands in a folder you control.
+### 2. Install Inherit
+
+Clone the public repository and run the installer from its folder.
 
 ```bash
 git clone https://github.com/rupzsh/inherit.git
@@ -16,7 +20,7 @@ cd inherit
 bash install.sh
 ```
 
-The installer downloads Python 3.12, pinned dependencies, a search model and a tokenizer, then compiles the search library. Look for **Local storage and search passed**. You can rerun the installer after a failed download. Keep this folder in place once you connect an app.
+An internet connection is required for setup. The installer downloads Python 3.12, pinned dependencies, a search model and a tokenizer, then compiles the search library. Look for **Local storage and search passed**. You can rerun the installer after a failed download. Keep this folder in place once you connect an app.
 
 ## Try a local search
 
@@ -25,13 +29,13 @@ The installer downloads Python 3.12, pinned dependencies, a search model and a t
 ./memory recall "release name" --space demo
 ```
 
-You should see the saved note about Cedar. A space groups related memories. Use a different space for each project. If you leave out `--space`, Inherit uses `default`.
+Expected result: a saved note containing “The first release is called Cedar.” A space groups related memories. Use a different space for each project. If you leave out `--space`, Inherit uses `default`.
 
 ## Connect your AI app
 
 1. Run `./memory config --space demo`. This prints setup options without changing your settings.
 2. **Codex or Claude Code** — run the matching command it prints. **Cursor or another stdio MCP client** — merge the printed entry into your existing `mcpServers` settings.
-3. Restart the app. In a fresh chat, ask it to use the `recall` tool to find the first release name.
+3. Restart the app. In a fresh chat, ask “Use Inherit recall to find the first release name in the demo space.”
 
 The `remember` tool saves a note. The `recall` tool returns relevant excerpts. MCP alone does not automatically capture conversations. The MCP launcher requires bubblewrap and working unprivileged user namespaces. If your system blocks them, you can still run the terminal commands above.
 
@@ -84,3 +88,10 @@ Inherit combines BM25 keyword search in C++ with local [Model2Vec embeddings](ht
 ```
 
 These checks use synthetic data and require no provider key. The integration tests start a sandboxed MCP server and simulate hook events. They do not exercise live AI apps or cloud accounts.
+
+## Troubleshooting
+
+- **Command not found during install:** Install the named prerequisite and rerun `bash install.sh`.
+- **Download interrupted:** Rerun the installer. Verified model files are reused.
+- **MCP does not start:** Run `./memory doctor` and check the app’s logs. The terminal search commands can still be used if the system cannot run the MCP launcher.
+- **No results in a new chat:** Check that both app configurations use the same space and ask the app to call `recall`.
